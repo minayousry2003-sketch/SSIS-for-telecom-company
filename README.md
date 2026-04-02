@@ -23,7 +23,38 @@ This project is an **ETL pipeline** built with **SQL Server Integration Services
   - **LAC (Location Area Code)**: Identifies the geographic area where the call originated.  
   - **Cell ID**: Identifies the specific cell tower handling the call.  
   - **Timestamp**: Date and time of the call.  
-  - **Duration**: How long the call lasted.  
+  - **Duration**: How long the call lasted.
+---
+
+### SSIS Components
+- **Flat File Source**  
+  Reads raw data from CSV or text files. In this project, it loads telecom records.  
+  - **Error Output**: Rows that cannot be parsed (e.g., missing columns, invalid formats) are redirected to a separate error table.
+
+- **Read Null Function**  
+  Detects and handles null (empty) values in critical fields. Ensures that missing data doesn’t break downstream transformations.
+
+- **Lookup (Check Subscriber ID)**  
+  Validates subscriber IDs against a reference table in SQL Server.  
+  - **Match Output**: Valid subscriber IDs continue through the pipeline.  
+  - **No Match Output**: Invalid or missing IDs are flagged.
+
+- **Replace Null Subscriber ID**  
+  Substitutes missing subscriber IDs with default or corrected values. This ensures all records have identifiers before loading.
+
+- **Derived Column (TAC and SNR)**  
+  Splits IMEI into:  
+  - **TAC (Type Allocation Code)**: Identifies the device model.  
+  - **SNR (Serial Number)**: Identifies the specific device unit.  
+  - **Error Output**: Malformed IMEI values are redirected to an error table.
+
+- **OLE DB Destination**  
+  Loads data into SQL Server tables.  
+  - **Destination 1**: Main table for valid records.  
+  - **Destination 2**: Error table for invalid flat file rows.  
+  - **Destination 3**: Error table for invalid derived column rows.
+
+---  
 
 - **Derived Column**  
   A transformation in SSIS that creates new values based on existing data. Example: calculating call cost from duration × rate.
@@ -42,12 +73,27 @@ This project is an **ETL pipeline** built with **SQL Server Integration Services
 
 ---
 
-## ⚙️ How It Works
-1. **Extract**: SSIS packages read telecom CDRs from source files.  
-2. **Transform**: Data is cleansed, converted, and enriched with derived columns.  
-3. **Load**: Cleaned data is loaded into SQL Server tables.  
-4. **Error Handling**: Invalid records are redirected to error logs.  
+## ⚙️ Data Flow Explanation (Step by Step)
+
+1. **Flat File Source → Read Null Function**  
+   Raw telecom data is read from CSV files. Null values are detected and flagged.
+
+2. **Read Null Function → Check Subscriber ID (Lookup)**  
+   Subscriber IDs are validated against a reference table.  
+   - Valid IDs continue forward.  
+   - Invalid IDs are redirected.
+
+3. **Lookup Match Output → Replace Null Subscriber ID**  
+   Missing subscriber IDs are replaced with defaults or corrected values.
+
+4. **Replace Null Subscriber ID → TAC and SNR (Derived Column)**  
+   IMEI numbers are split into TAC and SNR for device identification.
+
+5. **TAC and SNR → OLE DB Destination 1**  
+   Cleaned and enriched records are loaded into the main SQL Server table.
+
+6. **Error Outputs → OLE DB Destination 2 & 3**  
+   - Flat File Source errors go to Destination 2.  
+   - Derived Column errors (bad IMEI) go to Destination 3.
 
 ---
-
-## 📂 Folder Structure
