@@ -97,3 +97,11 @@ This project is an **ETL pipeline** built with **SQL Server Integration Services
    - Derived Column errors (bad IMEI) go to Destination 3.
 
 ---
+<img width="362" height="364" alt="Screenshot 2026-04-02 073616" src="https://github.com/user-attachments/assets/8dfc7a0b-09d4-484b-8e79-806ab7423a9a" />
+
+<img width="890" height="345" alt="Screenshot 2026-04-02 073630" src="https://github.com/user-attachments/assets/c9b78d9a-754f-4409-9c89-3ad9828f9df9" />
+
+<img width="1025" height="890" alt="Screenshot 2026-04-02 073725" src="https://github.com/user-attachments/assets/d3fd2f23-4805-45ce-b678-7b4d7f136327" />
+
+
+
